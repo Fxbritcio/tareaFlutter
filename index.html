@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mercadito · App en vivo (Flutter &amp; Dart)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0f15;
+    --panel:#11171f;
+    --panel-2:#0d1218;
+    --border:rgba(255,255,255,.09);
+    --border-soft:rgba(255,255,255,.05);
+    --text-1:#e3eaf2;
+    --text-2:#8a9bae;
+    --text-3:#56687c;
+    --mono:'JetBrains Mono', ui-monospace, Menlo, monospace;
+    --sans:'Inter', system-ui, sans-serif;
+    --display:'Space Grotesk', var(--sans);
+
+    --brand:#e2603a;
+    --android-accent:#2f8f5b;
+    --ios-accent:#0a84ff;
+    --app-bg:#fff7ee;
+    --app-text:#2b2118;
+    --app-text-2:#8a7a68;
+    --stock-ok:#2f8f5b;
+    --stock-low:#d98c1f;
+    --stock-out:#d9462f;
+
+    --tag-isolate:#1ec3f7;
+    --tag-stream:#b18cff;
+    --tag-http:#43d68a;
+    --tag-db:#34d1a0;
+    --tag-nav:#ffb44d;
+    --tag-state:#e391c9;
+    --tag-hotreload:#ff6b9d;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 480px at 12% -10%, rgba(30,195,247,.09), transparent 60%),
+      radial-gradient(900px 420px at 100% 0%, rgba(226,96,58,.08), transparent 55%),
+      var(--ink);
+    color:var(--text-1);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+
+  .app{max-width:1040px;margin:0 auto;padding:28px 20px 50px;}
+
+  /* ---------- header ---------- */
+  .topbar{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+    padding-bottom:20px;margin-bottom:18px;border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+  .brand-eyebrow{
+    display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;
+    letter-spacing:.06em;color:var(--tag-isolate);text-transform:uppercase;margin-bottom:8px;
+  }
+  .pulse-dot{
+    width:8px;height:8px;border-radius:50%;background:var(--android-accent);
+    box-shadow:0 0 0 0 rgba(47,143,91,.6);animation:pulse 2.2s infinite;flex-shrink:0;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(47,143,91,.55);}
+    70%{box-shadow:0 0 0 9px rgba(47,143,91,0);}
+    100%{box-shadow:0 0 0 0 rgba(47,143,91,0);}
+  }
+  .topbar h1{font-family:var(--display);font-size:clamp(21px,3.2vw,28px);font-weight:700;margin:0 0 6px;letter-spacing:-.01em;}
+  .topbar p{margin:0;color:var(--text-2);font-size:13.5px;max-width:56ch;line-height:1.55;}
+  .session-tag{
+    font-family:var(--mono);font-size:12px;color:var(--text-2);background:var(--panel);
+    border:1px solid var(--border);padding:9px 13px;border-radius:8px;white-space:nowrap;
+  }
+  .session-tag b{color:var(--text-1);font-weight:600;}
+
+  /* ---------- legend / filters ---------- */
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+  .legend-pill{
+    display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;
+    color:var(--text-2);background:var(--panel);border:1px solid var(--border);
+    padding:7px 11px;border-radius:99px;cursor:pointer;transition:border-color .15s,color .15s;
+  }
+  .legend-pill:hover{color:var(--text-1);}
+  .legend-pill.active{border-color:currentColor;color:var(--text-1);background:var(--panel-2);}
+  .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .legend-hint{font-family:var(--mono);font-size:11px;color:var(--text-3);align-self:center;margin-left:2px;}
+
+  /* ---------- IDE window ---------- */
+  .ide-window{
+    border:1px solid var(--border);border-radius:14px;overflow:hidden;
+    background:var(--ink);box-shadow:0 30px 60px rgba(0,0,0,.45);
+  }
+  .ide-titlebar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 14px;background:var(--panel-2);border-bottom:1px solid var(--border);
+  }
+  .traffic-lights{display:flex;gap:6px;flex-shrink:0;}
+  .traffic-lights span{width:10px;height:10px;border-radius:50%;display:block;}
+  .traffic-lights span:nth-child(1){background:#ff6b6b;opacity:.7;}
+  .traffic-lights span:nth-child(2){background:#ffb44d;opacity:.7;}
+  .traffic-lights span:nth-child(3){background:#43d68a;opacity:.7;}
+  .ide-title{
+    flex:1;text-align:center;font-family:var(--mono);font-size:12px;color:var(--text-2);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;
+  }
+  .ide-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .running-dot{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--android-accent);}
+  .running-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--android-accent);animation:pulse 2.2s infinite;}
+  .hotreload-btn{
+    font-family:var(--mono);font-size:11.5px;color:var(--text-1);background:var(--panel);
+    border:1px solid var(--border);padding:6px 11px;border-radius:7px;cursor:pointer;
+    display:flex;align-items:center;gap:5px;transition:border-color .15s;
+  }
+  .hotreload-btn:hover{border-color:var(--tag-hotreload);}
+
+  .ide-body{display:grid;grid-template-columns:340px 1fr;min-height:660px;}
+
+  /* ---------- device pane ---------- */
+  .device-pane{
+    padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;
+    background:var(--panel-2);border-right:1px solid var(--border);
+  }
+  .device-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;}
+  .platform-toggle{
+    display:inline-flex;background:var(--ink);border:1px solid var(--border);border-radius:8px;padding:3px;
+  }
+  .platform-btn{
+    font-family:var(--mono);font-size:11px;color:var(--text-2);background:transparent;border:none;
+    padding:6px 12px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .platform-btn.active{background:var(--android-accent);color:#fff;}
+  .platform-btn.active[data-platform="ios"]{background:var(--ios-accent);}
+  .reset-btn{
+    font-family:var(--mono);font-size:11px;color:var(--text-2);background:var(--ink);
+    border:1px solid var(--border);padding:7px 11px;border-radius:8px;cursor:pointer;transition:color .15s;
+  }
+  .reset-btn:hover{color:var(--text-1);}
+
+  .phone-frame{
+    width:clamp(232px,80vw,296px);aspect-ratio:296/600;background:#0c0c0c;border-radius:38px;
+    padding:9px;box-shadow:0 18px 40px rgba(0,0,0,.55);position:relative;flex-shrink:0;
+    transition:box-shadow .2s;
+  }
+  .phone-frame.flash{animation:hotflash .55s ease;}
+  @keyframes hotflash{
+    0%{box-shadow:0 0 0 0 rgba(30,195,247,.7),0 18px 40px rgba(0,0,0,.55);}
+    100%{box-shadow:0 0 0 14px rgba(30,195,247,0),0 18px 40px rgba(0,0,0,.55);}
+  }
+  .phone-screen{
+    width:100%;height:100%;background:var(--app-bg);border-radius:29px;overflow:hidden;
+    display:flex;flex-direction:column;position:relative;
+  }
+  .status-bar{
+    flex-shrink:0;height:30px;display:flex;align-items:center;justify-content:space-between;
+    padding:6px 18px 0;font-family:var(--mono);font-size:10.5px;color:var(--app-text);
+  }
+  .notch{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:80px;height:18px;background:#0c0c0c;border-radius:12px;z-index:5;}
+
+  .app-bar{
+    flex-shrink:0;height:52px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 14px;position:relative;background:var(--brand);color:#fff;transition:all .2s;
+  }
+  .app-bar .brand-wrap{display:flex;align-items:center;gap:6px;font-family:var(--display);font-weight:700;font-size:14.5px;}
+  .app-bar .cart-icon-wrap{position:relative;cursor:pointer;font-size:17px;line-height:1;}
+  .cart-count{
+    position:absolute;top:-7px;right:-8px;min-width:15px;height:15px;border-radius:50%;
+    background:#fff;color:var(--brand);font-family:var(--mono);font-size:9.5px;font-weight:700;
+    display:none;align-items:center;justify-content:center;padding:0 3px;
+  }
+  .platform-ios .app-bar{height:46px;background:rgba(255,247,238,.92);color:var(--app-text);border-bottom:1px solid rgba(0,0,0,.07);justify-content:center;}
+  .platform-ios .app-bar .brand-wrap{font-size:15px;}
+  .platform-ios .app-bar .cart-icon-wrap{position:absolute;right:14px;top:50%;transform:translateY(-50%);}
+  .platform-ios .cart-count{background:var(--ios-accent);color:#fff;}
+
+  .app-content{flex:1;overflow-y:auto;padding:8px 14px 16px;-webkit-overflow-scrolling:touch;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* product card */
+  .product-card{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(0,0,0,.06);}
+  .product-avatar{width:38px;height:38px;border-radius:10px;background:#fdede3;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .product-info{flex:1;min-width:0;}
+  .product-name{font-size:12.8px;font-weight:600;color:var(--app-text);}
+  .product-price{font-family:var(--mono);font-size:11px;color:var(--app-text-2);margin-top:1px;}
+  .product-side{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+  .stock-badge{font-family:var(--mono);font-size:9.5px;padding:2px 7px;border-radius:99px;white-space:nowrap;transition:background .25s;}
+  .stock-badge.stock-ok{color:var(--stock-ok);background:rgba(47,143,91,.13);}
+  .stock-badge.stock-low{color:var(--stock-low);background:rgba(217,140,31,.15);}
+  .stock-badge.stock-out{color:var(--stock-out);background:rgba(217,70,47,.15);}
+  .add-btn{width:28px;height:28px;border-radius:50%;border:none;background:var(--brand);color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .12s;}
+  .add-btn:active{transform:scale(.88);}
+  .add-btn:disabled{background:#dcdcdc;color:#999;cursor:not-allowed;}
+  .platform-ios .add-btn{background:var(--ios-accent);}
+
+  /* skeleton */
+  .skeleton-row{display:flex;gap:10px;padding:10px 2px;}
+  .skeleton-avatar{width:38px;height:38px;border-radius:10px;flex-shrink:0;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;animation:shimmer 1.2s infinite;}
+  .skeleton-lines{flex:1;display:flex;flex-direction:column;gap:6px;justify-content:center;}
+  .skeleton-line{height:9px;border-radius:4px;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;animation:shimmer 1.2s infinite;}
+  .skeleton-line.short{width:40%;}
+  @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+  /* cart */
+  .cart-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(0,0,0,.06);}
+  .qty-stepper{display:flex;align-items:center;gap:6px;}
+  .qty-btn{width:21px;height:21px;border-radius:6px;border:1px solid rgba(0,0,0,.14);background:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--app-text);}
+  .qty-value{font-family:var(--mono);font-size:11.5px;min-width:13px;text-align:center;color:var(--app-text);}
+  .cart-line-total{font-family:var(--mono);font-size:12px;font-weight:600;width:54px;text-align:right;flex-shrink:0;color:var(--app-text);}
+  .cart-summary{padding:14px 2px 4px;}
+  .cart-total-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:13px;color:var(--app-text);margin-bottom:10px;font-weight:600;}
+  .confirm-btn{width:100%;padding:11px;border:none;border-radius:10px;background:var(--brand);color:#fff;font-family:var(--sans);font-weight:600;font-size:13px;cursor:pointer;}
+  .confirm-btn:disabled{opacity:.75;cursor:not-allowed;}
+  .platform-ios .confirm-btn{background:var(--ios-accent);border-radius:12px;}
+  .spinner{width:11px;height:11px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;display:inline-block;animation:spin .6s linear infinite;margin-right:6px;vertical-align:middle;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .empty-state,.success-state{text-align:center;padding:46px 14px;color:var(--app-text-2);}
+  .empty-state .icon,.success-state .icon{font-size:36px;margin-bottom:10px;}
+  .empty-state .title,.success-state .title{font-size:13.5px;font-weight:700;color:var(--app-text);margin-bottom:4px;}
+  .empty-state .sub,.success-state .sub{font-size:11.5px;line-height:1.5;}
+  .success-state .icon{color:var(--android-accent);}
+  .platform-ios .success-state .icon{color:var(--ios-accent);}
+
+  /* tab bar */
+  .tab-bar{flex-shrink:0;display:flex;border-top:1px solid rgba(0,0,0,.08);background:#fff;position:relative;}
+  .tab-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    background:none;border:none;font-family:var(--mono);font-size:9.5px;color:var(--app-text-2);
+    cursor:pointer;padding:9px 0 8px;position:relative;
+  }
+  .tab-btn .tab-emoji{font-size:17px;}
+  .tab-btn .tab-count{position:absolute;top:3px;right:calc(50% - 18px);min-width:13px;height:13px;border-radius:50%;background:var(--brand);color:#fff;font-size:8.5px;display:none;align-items:center;justify-content:center;}
+  .tab-btn.active{color:var(--android-accent);box-shadow:inset 0 2px 0 0 var(--android-accent);}
+  .platform-ios .tab-btn.active{color:var(--ios-accent);box-shadow:none;}
+  .platform-ios .tab-btn .tab-count{background:var(--ios-accent);}
+  .platform-ios .tab-bar{padding-bottom:16px;}
+  .home-indicator{display:none;position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:110px;height:4px;border-radius:3px;background:#000;opacity:.25;}
+  .platform-ios .home-indicator{display:block;}
+
+  /* ---------- console pane ---------- */
+  .console-pane{display:flex;flex-direction:column;background:var(--panel-2);min-height:100%;}
+  .console-header{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 10px;border-bottom:1px solid var(--border-soft);flex-shrink:0;}
+  .console-header h3{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);font-weight:500;}
+  .console-clear{font-family:var(--mono);font-size:11px;color:var(--text-3);background:none;border:none;cursor:pointer;}
+  .console-clear:hover{color:var(--text-1);}
+  .console-log{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:11.6px;max-height:560px;}
+  .log-line{display:flex;gap:8px;align-items:baseline;padding:3px 7px;border-radius:5px;animation:logIn .2s ease;}
+  @keyframes logIn{from{opacity:0;transform:translateY(-3px);}to{opacity:1;transform:translateY(0);}}
+  .log-line.hidden-log{display:none;}
+  .log-time{color:var(--text-3);flex-shrink:0;}
+  .log-tag{flex-shrink:0;padding:1px 6px;border-radius:4px;font-size:9.5px;font-weight:700;letter-spacing:.02em;}
+  .tag-isolate{color:var(--tag-isolate);background:rgba(30,195,247,.12);}
+  .tag-stream{color:var(--tag-stream);background:rgba(177,140,255,.12);}
+  .tag-http{color:var(--tag-http);background:rgba(67,214,138,.12);}
+  .tag-db{color:var(--tag-db);background:rgba(52,209,160,.12);}
+  .tag-nav{color:var(--tag-nav);background:rgba(255,180,77,.12);}
+  .tag-state{color:var(--tag-state);background:rgba(227,145,201,.12);}
+  .tag-hotreload{color:var(--tag-hotreload);background:rgba(255,107,157,.12);}
+  .log-msg{color:var(--text-1);word-break:break-word;}
+
+  .ide-statusbar{
+    display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:28px;
+    background:var(--panel-2);border-top:1px solid var(--border);font-family:var(--mono);font-size:10.5px;color:var(--text-2);
+  }
+
+  footer{margin-top:24px;text-align:center;font-size:12px;color:var(--text-3);font-family:var(--mono);}
+
+  @media (max-width:820px){
+    .ide-body{grid-template-columns:1fr;}
+    .device-pane{border-right:none;border-bottom:1px solid var(--border);}
+    .console-log{max-height:340px;}
+  }
+  @media (max-width:480px){
+    .ide-title{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div>
+      <div class="brand-eyebrow"><span class="pulse-dot"></span> Vista en vivo</div>
+      <h1>Así se vería la app real, con las 4 correcciones aplicadas</h1>
+      <p>Una vista funcional de "Mercadito" corriendo en el simulador, con la consola de Dart al lado mostrando qué pasa por debajo cada vez que tocás algo.</p>
+    </div>
+    <div class="session-tag">Flutter <b>3.24</b> · Dart <b>3.5</b></div>
+  </header>
+
+  <div class="legend" id="legend">
+    <button class="legend-pill" data-tags="ISOLATE"><span class="legend-dot" style="background:var(--tag-isolate)"></span>FLT-101 · Carga sin freezes</button>
+    <button class="legend-pill" data-tags="STREAM"><span class="legend-dot" style="background:var(--tag-stream)"></span>FLT-103 · Stock en tiempo real</button>
+    <button class="legend-pill" data-tags="HTTP,DB"><span class="legend-dot" style="background:var(--tag-http)"></span>FLT-102 · Pedidos confiables</button>
+    <button class="legend-pill" data-tags="NAV"><span class="legend-dot" style="background:var(--tag-nav)"></span>FLT-104 · Navegación estable iOS</button>
+    <span class="legend-hint">tocá una etiqueta para filtrar la consola</span>
+  </div>
+
+  <div class="ide-window">
+    <div class="ide-titlebar">
+      <div class="traffic-lights"><span></span><span></span><span></span></div>
+      <div class="ide-title" id="ide-title">lib/main.dart — Running on Pixel 7 (Android)</div>
+      <div class="ide-actions">
+        <button class="hotreload-btn" id="hotreload-btn">⚡ Hot reload</button>
+        <span class="running-dot">Running</span>
+      </div>
+    </div>
+
+    <div class="ide-body">
+      <div class="device-pane">
+        <div class="device-toolbar">
+          <div class="platform-toggle">
+            <button class="platform-btn active" data-platform="android">Android</button>
+            <button class="platform-btn" data-platform="ios">iOS</button>
+          </div>
+          <button class="reset-btn" id="reset-btn">↺ Reiniciar demo</button>
+        </div>
+
+        <div class="phone-frame" id="phone-frame">
+          <div class="phone-screen platform-android" id="phone-screen">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><span>● ● ● 100%</span></div>
+
+            <div class="app-bar">
+              <div class="brand-wrap">🧺 Mercadito</div>
+              <div class="cart-icon-wrap" id="cart-icon-btn">🛒<span class="cart-count">0</span></div>
+            </div>
+
+            <div class="app-content">
+              <div class="screen active" id="catalogo-screen"></div>
+              <div class="screen" id="carrito-screen"></div>
+            </div>
+
+            <div class="tab-bar">
+              <button class="tab-btn active" data-screen="catalogo"><span class="tab-emoji">🗂️</span>Catálogo</button>
+              <button class="tab-btn" data-screen="carrito"><span class="tab-emoji">🛍️</span>Carrito<span class="tab-count cart-count">0</span></button>
+            </div>
+            <div class="home-indicator"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="console-pane">
+        <div class="console-header">
+          <h3>Consola de Dart</h3>
+          <button class="console-clear" id="console-clear">limpiar</button>
+        </div>
+        <div class="console-log" id="console-log"></div>
+      </div>
+    </div>
+
+    <div class="ide-statusbar">
+      <span>● Conectado · DevTools activo</span>
+      <span id="device-status">Pixel 7 · Android 14</span>
+    </div>
+  </div>
+
+  <footer>demo interactiva · catálogo, stock en vivo, checkout y navegación Android / iOS</footer>
+</div>
+
+<script>
+(function(){
+  const products = [
+    {id:1,name:'Manzanas',price:4.50,stock:14,initialStock:14,emoji:'🍎'},
+    {id:2,name:'Pan integral',price:6.20,stock:3,initialStock:3,emoji:'🍞'},
+    {id:3,name:'Leche fresca',price:5.80,stock:0,initialStock:0,emoji:'🥛'},
+    {id:4,name:'Café molido',price:18.90,stock:9,initialStock:9,emoji:'☕'},
+    {id:5,name:'Huevos x12',price:9.50,stock:21,initialStock:21,emoji:'🥚'},
+    {id:6,name:'Detergente',price:14.30,stock:2,initialStock:2,emoji:'🧴'},
+    {id:7,name:'Jugo de naranja',price:7.00,stock:17,initialStock:17,emoji:'🧃'},
+    {id:8,name:'Arroz 5kg',price:21.50,stock:6,initialStock:6,emoji:'🍚'}
+  ];
+
+  let cart = {};
+  let platform = 'android';
+  let currentScreen = 'catalogo';
+  let orderState = 'idle';
+  let loading = true;
+  let activeFilter = null;
+  let lastOrderNumber = null;
+
+  const phoneScreen = document.getElementById('phone-screen');
+  const phoneFrame = document.getElementById('phone-frame');
+  const catalogoScreen = document.getElementById('catalogo-screen');
+  const carritoScreen = document.getElementById('carrito-screen');
+  const consoleLog = document.getElementById('console-log');
+  const ideTitle = document.getElementById('ide-title');
+  const deviceStatus = document.getElementById('device-status');
+
+  function pad(n){ return n.toString().padStart(2,'0'); }
+  function nowTime(){ const d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+  function fmtPrice(n){ return 'S/ ' + n.toFixed(2); }
+
+  function addLog(tag, msg){
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.dataset.tag = tag;
+    const time = document.createElement('span');
+    time.className = 'log-time'; time.textContent = nowTime();
+    const tagEl = document.createElement('span');
+    tagEl.className = 'log-tag tag-' + tag.toLowerCase(); tagEl.textContent = tag;
+    const msgEl = document.createElement('span');
+    msgEl.className = 'log-msg'; msgEl.textContent = msg;
+    line.appendChild(time); line.appendChild(tagEl); line.appendChild(msgEl);
+    if(activeFilter && !activeFilter.includes(tag)){ line.classList.add('hidden-log'); }
+    consoleLog.appendChild(line);
+    while(consoleLog.children.length > 70){ consoleLog.removeChild(consoleLog.firstChild); }
+    consoleLog.scrollTop = consoleLog.scrollHeight;
+  }
+
+  function updateCartBadge(){
+    const total = Object.values(cart).reduce((a,b)=>a+b,0);
+    document.querySelectorAll('.cart-count').forEach(el=>{
+      el.textContent = total;
+      el.style.display = total > 0 ? 'flex' : 'none';
+    });
+  }
+
+  function skeletonRowHTML(){
+    return '<div class="skeleton-row"><div class="skeleton-avatar"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>';
+  }
+
+  function productCardHTML(p){
+    const cls = p.stock===0 ? 'stock-out' : (p.stock<=4 ? 'stock-low' : 'stock-ok');
+    const label = p.stock===0 ? 'Agotado' : (p.stock + ' disp.');
+    return '<div class="product-card">'+
+      '<div class="product-avatar">'+p.emoji+'</div>'+
+      '<div class="product-info"><div class="product-name">'+p.name+'</div><div class="product-price">'+fmtPrice(p.price)+'</div></div>'+
+      '<div class="product-side"><span class="stock-badge '+cls+'">'+label+'</span>'+
+      '<button class="add-btn" data-id="'+p.id+'" '+(p.stock===0?'disabled':'')+'>+</button></div>'+
+    '</div>';
+  }
+
+  function renderCatalogo(){
+    if(loading){
+      catalogoScreen.innerHTML = Array.from({length:5}).map(skeletonRowHTML).join('');
+      return;
+    }
+    catalogoScreen.innerHTML = products.map(productCardHTML).join('');
+    catalogoScreen.querySelectorAll('.add-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=> addToCart(Number(btn.dataset.id)));
+    });
+  }
+
+  function cartRowHTML(it){
+    return '<div class="cart-row">'+
+      '<div class="product-avatar">'+it.emoji+'</div>'+
+      '<div class="product-info"><div class="product-name">'+it.name+'</div><div class="product-price">'+fmtPrice(it.price)+' c/u</div></div>'+
+      '<div class="qty-stepper">'+
+        '<button class="qty-btn qty-minus" data-id="'+it.id+'">−</button>'+
+        '<span class="qty-value">'+it.qty+'</span>'+
+        '<button class="qty-btn qty-plus" data-id="'+it.id+'">+</button>'+
+      '</div>'+
+      '<div class="cart-line-total">'+fmtPrice(it.price*it.qty)+'</div>'+
+    '</div>';
+  }
+
+  function renderCarrito(){
+    if(orderState === 'success'){
+      carritoScreen.innerHTML =
+        '<div class="success-state"><div class="icon">✅</div>'+
+        '<div class="title">¡Pedido confirmado!</div>'+
+        '<div class="sub">Pedido #'+lastOrderNumber+' registrado correctamente.<br>Volviendo al catálogo…</div></div>';
+      return;
+    }
+    const items = Object.keys(cart).map(id=>{
+      const p = products.find(p=>p.id===Number(id));
+      return Object.assign({}, p, {qty:cart[id]});
+    }).filter(it=>it.qty>0);
+
+    if(items.length === 0){
+      carritoScreen.innerHTML =
+        '<div class="empty-state"><div class="icon">🛒</div>'+
+        '<div class="title">Tu carrito está vacío</div>'+
+        '<div class="sub">Agregá productos desde el catálogo.</div></div>';
+      return;
+    }
+    const total = items.reduce((s,it)=>s+it.price*it.qty,0);
+    carritoScreen.innerHTML =
+      '<div class="cart-items">'+items.map(cartRowHTML).join('')+'</div>'+
+      '<div class="cart-summary">'+
+        '<div class="cart-total-row"><span>Total</span><span>'+fmtPrice(total)+'</span></div>'+
+        '<button class="confirm-btn" id="confirm-btn" '+(orderState==='sending'?'disabled':'')+'>'+
+          (orderState==='sending' ? '<span class="spinner"></span>Enviando…' : 'Confirmar pedido')+
+        '</button>'+
+      '</div>';
+
+    carritoScreen.querySelectorAll('.qty-plus').forEach(b=>b.addEventListener('click', ()=>changeQty(Number(b.dataset.id), 1)));
+    carritoScreen.querySelectorAll('.qty-minus').forEach(b=>b.addEventListener('click', ()=>changeQty(Number(b.dataset.id), -1)));
+    const confirmBtn = document.getElementById('confirm-btn');
+    if(confirmBtn) confirmBtn.addEventListener('click', confirmOrder);
+  }
+
+  function addToCart(id){
+    cart[id] = (cart[id]||0) + 1;
+    const p = products.find(p=>p.id===id);
+    addLog('STATE', '+ ' + p.name + ' agregado al carrito (cant: ' + cart[id] + ')');
+    updateCartBadge();
+    if(currentScreen === 'carrito') renderCarrito();
+  }
+
+  function changeQty(id, delta){
+    const newQty = (cart[id]||0) + delta;
+    if(newQty <= 0) delete cart[id]; else cart[id] = newQty;
+    updateCartBadge();
+    renderCarrito();
+  }
+
+  function confirmOrder(){
+    const items = Object.keys(cart);
+    if(items.length === 0 || orderState === 'sending') return;
+    orderState = 'sending';
+    renderCarrito();
+    addLog('HTTP', 'POST /pedidos → enviando…');
+    setTimeout(()=>{
+      lastOrderNumber = 1000 + Math.floor(Math.random()*900);
+      orderState = 'success';
+      addLog('HTTP', 'POST /pedidos → 201 Created (#' + lastOrderNumber + ')');
+      addLog('DB', 'Pedido #' + lastOrderNumber + ' guardado correctamente');
+      renderCarrito();
+      setTimeout(()=>{
+        cart = {};
+        orderState = 'idle';
+        updateCartBadge();
+        renderCarrito();
+      }, 1700);
+    }, 1100);
+  }
+
+  function switchScreen(name){
+    currentScreen = name;
+    catalogoScreen.classList.toggle('active', name==='catalogo');
+    carritoScreen.classList.toggle('active', name==='carrito');
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.screen===name));
+    if(name==='carrito') renderCarrito();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click', ()=>switchScreen(b.dataset.screen)));
+  document.getElementById('cart-icon-btn').addEventListener('click', ()=>switchScreen('carrito'));
+
+  function togglePlatform(target){
+    if(target === platform) return;
+    platform = target;
+    phoneScreen.classList.remove('platform-android','platform-ios');
+    phoneScreen.classList.add('platform-' + platform);
+    document.querySelectorAll('.platform-btn').forEach(b=>b.classList.toggle('active', b.dataset.platform===platform));
+    if(platform === 'ios'){
+      ideTitle.textContent = 'lib/main.dart — Running on iPhone 15 (iOS)';
+      deviceStatus.textContent = 'iPhone 15 · iOS 18';
+      addLog('NAV', 'Plataforma iOS activa — context.mounted verificado en cada transición de pantalla');
+    } else {
+      ideTitle.textContent = 'lib/main.dart — Running on Pixel 7 (Android)';
+      deviceStatus.textContent = 'Pixel 7 · Android 14';
+      addLog('NAV', 'Plataforma Android activa — navegación Material estándar');
+    }
+  }
+  document.querySelectorAll('.platform-btn').forEach(b=>b.addEventListener('click', ()=>togglePlatform(b.dataset.platform)));
+
+  document.getElementById('hotreload-btn').addEventListener('click', ()=>{
+    const ms = 180 + Math.floor(Math.random()*260);
+    addLog('HOTRELOAD', 'Cambios aplicados en ' + ms + 'ms, estado preservado');
+    phoneFrame.classList.remove('flash');
+    void phoneFrame.offsetWidth;
+    phoneFrame.classList.add('flash');
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', ()=>{
+    cart = {};
+    orderState = 'idle';
+    products.forEach(p => p.stock = p.initialStock);
+    updateCartBadge();
+    switchScreen('catalogo');
+    loading = true;
+    renderCatalogo();
+    addLog('STATE', 'Demo reiniciada — stock e historial restaurados');
+    setTimeout(()=>{
+      loading = false;
+      renderCatalogo();
+      addLog('ISOLATE', 'compute() parseo de ' + products.length + ' productos completado en 9ms');
+    }, 500);
+  });
+
+  document.getElementById('console-clear').addEventListener('click', ()=>{
+    consoleLog.innerHTML = '';
+  });
+
+  document.querySelectorAll('.legend-pill').forEach(pill=>{
+    pill.addEventListener('click', ()=>{
+      const tags = pill.dataset.tags.split(',');
+      const isActive = pill.classList.contains('active');
+      document.querySelectorAll('.legend-pill').forEach(p=>p.classList.remove('active'));
+      if(isActive){
+        activeFilter = null;
+      } else {
+        pill.classList.add('active');
+        activeFilter = tags;
+      }
+      document.querySelectorAll('.log-line').forEach(line=>{
+        const show = !activeFilter || activeFilter.includes(line.dataset.tag);
+        line.classList.toggle('hidden-log', !show);
+      });
+    });
+  });
+
+  function simulateStock(){
+    const idx = Math.floor(Math.random()*products.length);
+    const p = products[idx];
+    const delta = Math.random() < 0.5 ? -1 : 1;
+    const newStock = Math.max(0, Math.min(25, p.stock + delta));
+    if(newStock === p.stock) return;
+    const old = p.stock;
+    p.stock = newStock;
+    addLog('STREAM', 'stock_actualizado: ' + p.name + ' ' + old + ' → ' + newStock);
+    if(currentScreen === 'catalogo' && !loading) renderCatalogo();
+  }
+
+  // ---- init ----
+  renderCatalogo();
+  renderCarrito();
+  updateCartBadge();
+  addLog('ISOLATE', 'Inicializando StockRepository y conexión de stream…');
+  setTimeout(()=>{
+    loading = false;
+    renderCatalogo();
+    addLog('ISOLATE', 'compute() parseo de ' + products.length + ' productos completado en 11ms');
+    addLog('STREAM', 'Conexión establecida: canal stock_actualizado');
+  }, 700);
+  setInterval(simulateStock, 5000);
+})();
+</script>
+</body>
+</html>
